@@ -1,0 +1,2 @@
+epoch,train_loss,train_acc,val_loss,val_acc,precision,recall,f1
+1,0.657949,0.608879,0.617829,0.668790,0.684211,0.747126,0.714286

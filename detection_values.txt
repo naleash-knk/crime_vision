@@ -1,0 +1,12 @@
+
+# More sensitive detection (better for detecting hits)
+python scripts/realtime_detection.py --threshold 0.25 --min-area 400
+
+# Default balanced settings
+python scripts/realtime_detection.py
+
+# Stricter detection (fewer false alarms)
+python scripts/realtime_detection.py --threshold 0.45 --min-area 800
+
+# Best settings for detecting hits
+python scripts/realtime_detection.py --threshold 0.25 --min-area 500

@@ -49,7 +49,6 @@ class VideoDataset(Dataset):
 
         clip = torch.tensor(clip).permute(0, 3, 1, 2).float() / 255.0
         if self.transform:
-            # transform expects PIL-like or tensor images per-frame; we apply per-frame
             clip = torch.stack([self.transform(f) for f in clip])
         return clip, self.label
 
@@ -105,8 +104,6 @@ if __name__ == "__main__":
     train_ds, val_ds = random_split(full_ds, [train_count, val_count])
 
     for i in range(len(val_ds)):
-        # each element in val_ds is (clip, label) from the underlying dataset;
-        # we can't change transform easily for ConcatDataset/random_split, so replace per-sample transforms by wrapping
         pass
 
     train_loader = DataLoader(train_ds, batch_size=args.batch, shuffle=True, num_workers=args.workers)
@@ -124,7 +121,6 @@ if __name__ == "__main__":
     best_val_loss = float('inf')
     epochs_no_improve = 0
 
-    # CSV logging
     csv_file = 'training_log.csv'
     if not os.path.exists('models'):
         os.makedirs('models')
@@ -186,16 +182,14 @@ if __name__ == "__main__":
         remaining = (num_epochs - (epoch + 1)) * epoch_time
         print(f"Epoch {epoch+1} completed | TrainLoss={avg_loss:.4f} | TrainAcc={acc:.3f} | ValLoss={val_loss:.4f} | ValAcc={val_acc:.3f} | P/R/F1={precision:.3f}/{recall:.3f}/{f1:.3f} | Time={epoch_time/60:.2f} min | ETA={remaining/60:.2f} min")
 
-        # write CSV
         with open(csv_file, 'a', newline='') as csvf:
             writer = csv.writer(csvf)
             writer.writerow([epoch+1, f"{avg_loss:.6f}", f"{acc:.6f}", f"{val_loss:.6f}", f"{val_acc:.6f}", f"{precision:.6f}", f"{recall:.6f}", f"{f1:.6f}"])
 
-        # checkpoint
         if val_loss < best_val_loss:
             best_val_loss = val_loss
             torch.save(model.state_dict(), 'models/violencenet_best.pth')
-            print(f"💾 Saved best model to models/violencenet_best.pth (val_loss={best_val_loss:.4f})")
+            print(f" Saved best model to models/violencenet_best.pth (val_loss={best_val_loss:.4f})")
             epochs_no_improve = 0
         else:
             epochs_no_improve += 1
@@ -206,4 +200,4 @@ if __name__ == "__main__":
     total_time = time.time() - start_total
     print(f"\nTraining complete in {total_time/60:.2f} minutes")
     torch.save(model.state_dict(), "models/violencenet.pth")
-    print("💾 Model saved to models/violencenet.pth")
+    print(" Model saved to models/violencenet.pth")
